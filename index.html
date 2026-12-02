@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CHATUP">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>CHATUP</title>
+<style>
+:root{--bg:#090909;--panel:#151515;--panel2:#202020;--gold:#e8b638;--gold2:#f4cc68;--text:#f7f7f7;--muted:#999;--line:#292929}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer;color:inherit}
+.app{max-width:620px;margin:auto;min-height:100dvh;padding:env(safe-area-inset-top) 16px calc(100px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;padding:15px 2px 22px}
+.brand{display:flex;align-items:center;gap:10px;font-size:25px;font-weight:850;letter-spacing:-1px}.brand b{color:var(--gold)}
+.logo{width:43px;height:43px;border:2px solid var(--gold);border-radius:50% 50% 50% 12px;display:grid;place-items:center;color:var(--gold);font-size:24px}
+.actions{display:flex;gap:12px}.round{width:54px;height:54px;border-radius:50%;border:1px solid #555;background:#222;font-size:26px}.round.gold{background:var(--gold);color:#111;border-color:var(--gold);font-size:32px}
+h1{font-size:44px;letter-spacing:-1.5px;margin:15px 0 25px}
+.filters{display:flex;gap:10px;overflow:auto;padding-bottom:8px;scrollbar-width:none}.chip{white-space:nowrap;border:1px solid #383838;background:#171717;color:#aaa;border-radius:30px;padding:11px 18px;font-weight:700}.chip.active{background:var(--gold);color:#17120a;border-color:var(--gold)}
+.search{display:none;margin:12px 0}.search input,.field{width:100%;background:#171717;border:1px solid #383838;border-radius:14px;color:white;padding:14px;outline:none}
+.archive{display:flex;align-items:center;gap:28px;color:#ddd;padding:22px 10px;border-bottom:1px solid var(--line);font-weight:700}.archive span:first-child{color:var(--gold);font-size:22px}.archive small{margin-left:auto;color:var(--muted)}
+.chat{display:flex;gap:15px;align-items:center;padding:17px 0;border-bottom:1px solid var(--line);min-height:105px}
+.avatar{width:66px;height:66px;flex:0 0 66px;border-radius:50%;display:grid;place-items:center;background:#252525;border:2px solid var(--gold);font-size:26px;font-weight:800;color:var(--gold);overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}.details{min-width:0;flex:1}.row{display:flex;justify-content:space-between;gap:8px;align-items:center}.name{font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.time{color:var(--muted);font-size:13px;white-space:nowrap}.preview{color:var(--muted);margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}.unread{background:var(--gold);color:#111;border-radius:20px;padding:2px 7px;font-size:12px;font-weight:800}
+.empty{text-align:center;color:var(--muted);padding:45px 10px}
+.nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(590px,calc(100% - 28px));display:flex;justify-content:space-around;align-items:center;background:rgba(14,14,14,.96);border:1px solid #765d21;border-radius:32px;padding:9px 5px;box-shadow:0 8px 30px #000}
+.nav button{border:0;background:none;color:#ddd;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:8px 10px;border-radius:22px;min-width:60px}.nav button .ico{font-size:23px}.nav button.active{color:var(--gold);background:#29210f;outline:1px solid #9b7727}
+.page{display:none}.page.show{display:block}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin:15px 0}.primary{background:var(--gold);color:#15110a;border:0;border-radius:13px;padding:13px 17px;font-weight:800}.secondary{background:#242424;border:1px solid #444;border-radius:13px;padding:12px 15px}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;z-index:5}.modal.show{display:flex}.sheet{width:100%;max-width:620px;margin:auto;background:#171717;border:1px solid #444;border-radius:24px 24px 0 0;padding:22px 18px calc(25px + env(safe-area-inset-bottom))}.sheet h2{margin:0 0 16px}.sheet input{margin:7px 0 12px}.sheet .row{margin-top:10px}
+.muted{color:var(--muted)}.goldtext{color:var(--gold)}
+@media(min-width:620px){.app{padding-top:20px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="top">
+  <div class="brand"><div class="logo">☏</div><span>CHAT<b>UP</b></span></div>
+  <div class="actions"><button class="round" id="searchBtn" aria-label="Search">⌕</button><button class="round gold" id="addBtn" aria-label="New chat">+</button></div>
+</header>
+<section id="chatsPage" class="page show">
+  <h1>Chats</h1>
+  <div class="filters" id="filters">
+    <button class="chip active" data-filter="All">All</button><button class="chip" data-filter="Unread">Unread <span id="unreadCount">0</span></button><button class="chip" data-filter="Favorites">Favorites</button><button class="chip" data-filter="Groups">Groups</button>
+  </div>
+  <div class="search" id="searchBox"><input id="searchInput" placeholder="Search chats"></div>
+  <div class="archive" id="archive"><span>▤</span> Archived <small>0</small></div>
+  <div id="chatList"></div>
+</section>
+<section id="updatesPage" class="page"><h1>Updates</h1><div class="panel"><h3 class="goldtext">My status</h3><p class="muted">Share a photo or a short update with your contacts.</p><button class="primary" id="statusBtn">＋ Add status</button></div><h3>Recent updates</h3><div id="statusList" class="muted">No updates yet.</div></section>
+<section id="callsPage" class="page"><h1>Calls</h1><div class="empty">Your recent calls will appear here.</div></section>
+<section id="communitiesPage" class="page"><h1>Communities</h1><div class="panel"><h3>Stay connected</h3><p class="muted">Community spaces will appear here when you create or join one.</p><button class="primary" id="communityBtn">＋ New community</button></div></section>
+<section id="youPage" class="page"><h1>You</h1><div class="panel"><div class="avatar">C</div><h2 id="profileName">CHATUP User</h2><p class="muted">Your profile on CHATUP</p><button class="secondary" id="editProfile">Edit profile</button></div><div class="panel"><b>Privacy & settings</b><p class="muted">This is an early local prototype. Account security and cloud sync will be added before public launch.</p></div></section>
+</main>
+<nav class="nav">
+<button data-page="updates"><span class="ico">◉</span>Updates</button>
+<button data-page="calls"><span class="ico">☎</span>Calls</button>
+<button data-page="communities"><span class="ico">♧</span>Communities</button>
+<button data-page="chats" class="active"><span class="ico">●</span>Chats</button>
+<button data-page="you"><span class="ico">◌</span>You</button>
+</nav>
+<div class="modal" id="modal"><div class="sheet"><h2 id="modalTitle">New chat</h2><div id="modalFields"></div><div class="row"><button class="secondary" id="cancelModal">Cancel</button><button class="primary" id="saveModal">Save</button></div></div></div>
+<script>
+const starter=[
+{name:"Prosper 🌹",message:"Yauwa",time:"2:23 PM",group:false,unread:0,favorite:true,avatar:"P"},
+{name:"Friends hangout group",message:"You: 📷 4 photos, 1 video",time:"2:22 PM",group:true,unread:0,avatar:"♧"},
+{name:"AL_UMMAH STUDENT",message:"Abdullahi Tanko: 🎙 Voice message (0:05)",time:"2:22 PM",group:true,unread:3,avatar:"A"},
+{name:"UMAR ADO MD",message:"Sarkin mota da kanshi 🙌",time:"2:20 PM",group:false,unread:0,avatar:"U"},
+{name:"GST 311 VENTURE CREATIVITY",message:"Ama kundi: 📷 Good afternoon everyone",time:"1:44 PM",group:true,unread:0,avatar:"G"},
+{name:"GST 301 PEACE AND CONFLICT",message:"You: If your name is here you should dm me",time:"11:52 AM",group:true,unread:0,avatar:"♧"}
+];
+let chats=JSON.parse(localStorage.getItem("chatup_chats")||"null")||starter;
+let filter="All",mode="chat";
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem("chatup_chats",JSON.stringify(chats))}
+function render(){
+ const q=$("searchInput").value.toLowerCase();
+ let items=chats.filter(c=>(filter==="All"||(filter==="Unread"&&c.unread)||(filter==="Favorites"&&c.favorite)||(filter==="Groups"&&c.group))&&c.name.toLowerCase().includes(q));
+ $("unreadCount").textContent=chats.filter(c=>c.unread).length;
+ $("chatList").innerHTML=items.length?items.map(c=>`<div class="chat"><div class="avatar">${c.avatar||"C"}</div><div class="details"><div class="row"><div class="name">${esc(c.name)}</div><div class="time">${esc(c.time||"Now")}</div></div><div class="row"><div class="preview">${esc(c.message||"Start a conversation")}</div>${c.unread?`<span class="unread">${c.unread}</span>`:""}</div></div></div>`).join(""):`<div class="empty">No chats found.</div>`;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("filters").addEventListener("click",e=>{let b=e.target.closest("button[data-filter]");if(!b)return;filter=b.dataset.filter;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));render()});
+$("searchBtn").onclick=()=>{$("searchBox").style.display=$("searchBox").style.display==="block"?"none":"block";$("searchInput").focus()};
+$("searchInput").oninput=render;
+function openModal(title,fields,callback){$("modalTitle").textContent=title;$("modalFields").innerHTML=fields;$("modal").classList.add("show");$("saveModal").onclick=()=>{callback();$("modal").classList.remove("show")}}
+$("cancelModal").onclick=()=>$("modal").classList.remove("show");
+$("addBtn").onclick=()=>openModal("Start a new chat",'<input class="field" id="newName" placeholder="Contact or group name"><input class="field" id="newMessage" placeholder="First message (optional)">',()=>{let n=$("newName").value.trim();if(!n)return;chats.unshift({name:n,message:$("newMessage").value.trim()||"Start a conversation",time:"Now",group:false,unread:0,avatar:n[0].toUpperCase()});save();filter="All";document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x.dataset.filter==="All"));render()});
+$("statusBtn").onclick=()=>openModal("Add a status",'<input class="field" id="statusText" placeholder="What would you like to share?">',()=>{let t=$("statusText").value.trim();if(t)$("statusList").innerHTML=`<div class="panel">${esc(t)}<p class="muted">Just now · Only on this device</p></div>`});
+$("communityBtn").onclick=()=>openModal("New community",'<input class="field" id="communityName" placeholder="Community name">',()=>{let n=$("communityName").value.trim();if(n)alert("Community “"+n+"” saved in this prototype.")});
+$("editProfile").onclick=()=>openModal("Edit profile",'<input class="field" id="profileInput" placeholder="Your display name">',()=>{let n=$("profileInput").value.trim();if(n)$("profileName").textContent=n});
+document.querySelector(".nav").addEventListener("click",e=>{let b=e.target.closest("button[data-page]");if(!b)return;let p=b.dataset.page;document.querySelectorAll(".page").forEach(x=>x.classList.remove("show"));$(p+"Page").classList.add("show");document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===b))});
+render();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
